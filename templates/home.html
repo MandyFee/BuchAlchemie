@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Digital Library</title>
+</head>
+<body>
+    <h1>Digital Library</h1>
+
+    <form method="get">
+        <input type="text" name="search" placeholder="Search books..." value="{{ search_query or '' }}">
+        <button type="submit">Search</button>
+        <select name="sort" onchange="this.form.submit()">
+            <option value="">Sort by...</option>
+            <option value="title">Title</option>
+            <option value="author">Author</option>
+        </select>
+    </form>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul>
+          {% for category, message in messages %}
+            <li><strong>{{ category }}:</strong> {{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <ul>
+    {% for book in books %}
+        <li>
+            <strong>{{ book.title }}</strong> by {{ book.author.name }}
+            {% if book.rating %}- Rating: {{ book.rating }}{% endif %}
+            <form action="{{ url_for('delete_book', book_id=book.id) }}" method="post" style="display:inline">
+                <button type="submit">Delete Book</button>
+            </form>
+        </li>
+    {% else %}
+        <li>No books found.</li>
+    {% endfor %}
+    </ul>
+</body>
+</html>
